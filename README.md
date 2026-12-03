@@ -1,10 +1,10 @@
 # Frankenskill - For Hermes Harness
 
-A Skill for Skill Synthesis - Make one Skill, Sewn from mMny.
-
-<img width="1688" height="1266" alt="frankenskill-modelcard jpg" src="https://github.com/user-attachments/assets/5b2d31dd-859b-4606-9340-663f0dc2469f" />
+A Skill for Skill Synthesis - Make one Skill, Sewn from many. 
 
 Hand it a set of skills (i.e. the 10 best skills that do x, y, or z), it will extract their contents -> find patterns, consolidate, and resolve contradictions -> build out a consolidated skill -> run blind A/B testing (with skill/without skill) with low/mid/high-strength models to determine whether the skill actually has an impact -> thin out the portions that don't -> install the new skill to hermes.
 
 I'm not technical. This was a learning exercise as much as anything. I'll be improving it as I learn more! Always open to suggestions and feedback.
+
+<img width="1688" height="1266" alt="frankenskill-modelcard jpg" src="https://github.com/user-attachments/assets/5b2d31dd-859b-4606-9340-663f0dc2469f" />
 
