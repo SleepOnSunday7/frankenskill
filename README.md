@@ -1,4 +1,4 @@
-# frankenskill - For Hermes Harness
+# FrankenSkill - For Hermes Harness
 
 A Skill for Skill Synthesis - Make one Skill, Sewn from mMny.
 
