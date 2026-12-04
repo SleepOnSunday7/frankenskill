@@ -120,9 +120,12 @@ must be able to resume from it alone. Template, routing table and naming rules:
   cannot break it; treat empty completions as retryable, not as data. The harness template has these
   baked in, `run_battery.py` shouts on an empty completion instead of letting a silent blank table
   through, and `score_with_judge.py` judges each cell several times and flags a split vote.
-- **Battery templates ship pointed at one skill.** `run_battery.py`'s `PROMPTS` and `rubric.json`'s
-  dims/prompt are an explainer example; re-point both for the skill under test, and set
-  `LLM_BASE_URL` to run against a local server instead of OpenRouter.
+- **Battery templates ship pointed at one skill.** `run_battery.py`'s `PROMPTS`, `rubric.json`'s
+  dims/prompt, and `routing_cases.json`'s cases are an explainer example; re-point them for the skill
+  under test, and set `LLM_BASE_URL` to run against a local server instead of OpenRouter.
+- **Over-triggering is silent.** A skill that fires on a near-miss still returns an answer, so the
+  wrong skill ran and nobody notices. `check_routing.py` fails on a false positive for this reason.
+  Test the skill against near-misses, not only the asks it should handle.
 - **Blindly following the linter or guard.** Findings are pattern-based and produce false
   positives; triage each, fix the real ones, record the false ones. Known Hermes artifacts: a
   nested `metadata.hermes` block triggers a false `missing-metadata` warning (the flat parser

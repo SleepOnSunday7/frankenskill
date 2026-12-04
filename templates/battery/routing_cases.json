@@ -1,0 +1,16 @@
+{
+  "_note": "EXAMPLE ONLY: routing cases for an explainer. should_trigger true = the skill should fire; false = a near-miss it must stay quiet on. Replace with your skill's cases.",
+  "model": "minimax/minimax-m3",
+  "max_tokens": 200,
+  "extra_body": {},
+  "cases": [
+    {"ask": "What is a vector database?", "should_trigger": true},
+    {"ask": "Explain how a transformer works, I am new to it.", "should_trigger": true},
+    {"ask": "Help me understand how GDP is calculated.", "should_trigger": true},
+    {"ask": "Write a poem about the sea.", "should_trigger": false},
+    {"ask": "Review this Python function for bugs.", "should_trigger": false},
+    {"ask": "Rewrite this paragraph to sound more human.", "should_trigger": false},
+    {"ask": "Summarize this 10-page report.", "should_trigger": false},
+    {"ask": "What is the weather in Montreal?", "should_trigger": false}
+  ]
+}

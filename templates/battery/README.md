@@ -13,6 +13,9 @@ skill, replace `PROMPTS` in `run_battery.py` (one prompt per dimension) and the 
   structural test). The first gate; no model.
 - `run_battery.py` + `score_with_judge.py` `[inference]` - the judged path; the explainer example
   below. The judge rubric is `rubric.json`, the one file to edit.
+- `check_routing.py` `[grey]` - does the skill fire on the right asks and stay quiet on near-misses.
+  The model decides (forced yes/no), the script scores precision and recall. No judge. The cases are
+  `routing_cases.json`, the one file to edit.
 
 ## The steps
 
@@ -25,6 +28,8 @@ skill, replace `PROMPTS` in `run_battery.py` (one prompt per dimension) and the 
 3. `python3 run_battery.py` (resumable; rerun to retry errors and empty completions).
 4. `python3 score_with_judge.py proxies` for a fast read, then `score_with_judge.py judge` for the
    blind, multi-vote scores. `score_with_judge.py calibrate 5` samples a few cells to hand-score.
+5. `python3 check_routing.py <built_skill_dir>` - does the skill fire on the asks it should, and stay
+   quiet on near-misses? Edit `routing_cases.json` for your skill. Fails on a false positive.
 
 ## Provider knobs
 
