@@ -6,5 +6,7 @@ Upload this skill to your hermes agent --> give it a set of skills (i.e. the 10 
 
 I'm not technical. This was first and foremost, an attempt to apply some of the principles I've been learning. I'll be improving it as my understanding evolves. Always open to suggestions and feedback.
 
-<img width="1688" height="1266" alt="frankenskill-modelcard jpg" src="https://github.com/user-attachments/assets/5b2d31dd-859b-4606-9340-663f0dc2469f" />
+![Uploading Frankenskill_Modelcard.png…]()
+
+
 
