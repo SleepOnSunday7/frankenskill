@@ -3,6 +3,9 @@
 
 The judge sees the question and the answer only, never which arm produced it.
 
+REWRITE PER SKILL: the DIMS and JUDGE_PROMPT below score an EXPLAINER. They are the worked
+example, not a default: replace them with the dimensions your skill's rules are meant to move.
+
 Judge pitfalls, baked in:
 - A large token budget. A reasoning model spends the budget thinking and returns no content if the
   cap is low, which silently drops every cell.
@@ -15,12 +18,21 @@ import statistics
 import sys
 import time
 import urllib.request
+from os import environ
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results.jsonl"
 JUDGE_OUT = ROOT / "judged.jsonl"
+
+# --- provider: same knobs as run.py ---
+BASE_URL = environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1")
+KEY_FILE = Path(environ.get("LLM_KEY_FILE", str(Path.home() / ".config" / "openrouter.key")))
+API_KEY = environ.get("LLM_API_KEY", "")
 JUDGE_MODEL = "minimax/minimax-m3"
+JUDGE_MAX_TOKENS = 2000
+
+# --- EXAMPLE ONLY: an explainer rubric. Replace DIMS and JUDGE_PROMPT for your skill. ---
 DIMS = ["glossed", "concrete", "meaning", "shape_fit", "offer"]
 JUDGE_PROMPT = (
     "You are scoring one explanation of a concept, blind to how it was produced.\n"
@@ -36,15 +48,21 @@ JUDGE_PROMPT = (
 )
 
 
-KEY_FILE = Path.home() / ".config" / "openrouter.key"   # one line: the OpenRouter key
-
-
-def or_key():
+def api_key():
+    if API_KEY:
+        return API_KEY
     if KEY_FILE.exists():
-        key = KEY_FILE.read_text().strip()
-        if key:
-            return key
-    sys.exit(f"put your OpenRouter key in {KEY_FILE}")
+        k = KEY_FILE.read_text().strip()
+        if k:
+            return k
+    return ""
+
+
+def headers(key):
+    h = {"Content-Type": "application/json"}
+    if key:
+        h["Authorization"] = "Bearer " + key
+    return h
 
 
 def rows():
@@ -74,22 +92,21 @@ def proxies():
 
 
 def judge_call(key, q, a):
-    body = json.dumps({"model": JUDGE_MODEL, "temperature": 0, "max_tokens": 2000,
+    body = json.dumps({"model": JUDGE_MODEL, "temperature": 0, "max_tokens": JUDGE_MAX_TOKENS,
                        "messages": [{"role": "user",
                                      "content": JUDGE_PROMPT.replace("__Q__", q).replace("__A__", a)}]}).encode()
     last = None
     for _ in range(3):
         try:
             req = urllib.request.Request(
-                "https://openrouter.ai/api/v1/chat/completions", data=body,
-                headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
-                method="POST")
+                BASE_URL.rstrip("/") + "/chat/completions", data=body,
+                headers=headers(key), method="POST")
             with urllib.request.urlopen(req, timeout=180) as r:
                 txt = (json.load(r)["choices"][0]["message"].get("content") or "").strip()
             m = re.search(r"\{.*\}", txt, re.S)
             if m:
                 return json.loads(m.group(0))
-            last = "unparseable"
+            last = "unparsable"
         except Exception as e:
             last = f"{type(e).__name__}: {e}"
         time.sleep(2)
@@ -97,7 +114,9 @@ def judge_call(key, q, a):
 
 
 def judge():
-    key = or_key()
+    key = api_key()
+    if not key:
+        print("note: no key found; calling without Authorization (keyless local server).")
     done = set()
     if JUDGE_OUT.exists():
         for line in JUDGE_OUT.read_text().splitlines():
@@ -109,7 +128,7 @@ def judge():
         k = (o["tier"], o["condition"], o["prompt"], o["repeat"])
         if k in done:
             continue
-        s = judge_call(key, o["question"], o["text"])
+        s = judge_call(key, o["question"], o["text"] or "")
         rec = {"tier": o["tier"], "condition": o["condition"], "prompt": o["prompt"],
                "repeat": o["repeat"], **s}
         with JUDGE_OUT.open("a") as fh:

@@ -1,8 +1,8 @@
 ---
 name: franken-skill
 description: "Use when building a skill from a corpus of existing skills."
-version: 0.3.0
-author: Madison
+version: 0.4.0
+author: Madison Bell, Hermes Agent
 license: MIT
 platforms:
   - linux
@@ -75,7 +75,8 @@ outdated README, and a grep of the skill for builder vocabulary. The second pass
 
 12. **Test and lint**: the structural test and one end-to-end run always; measure marginal value,
     and prove with a battery any rule you would cut. Tests live outside the skill directory.
-    Templates for both are in `templates/`.
+    Templates for the structural test and the battery are in `templates/`, along with
+    `scan_corpus.py`, the offline corpus scanner.
 13. **Install** the skill only; prove the pair matches.
 
     *Housekeeping, twice.*
@@ -116,7 +117,11 @@ must be able to resume from it alone. Template, routing table and naming rules:
 - **Blind-judge pitfalls.** The judge needs a large token budget (a reasoning model spends it
   thinking and returns nothing); build its prompt by substitution, not `.format()`, so JSON braces
   cannot break it; treat empty completions as retryable, not as data. The harness template has these
-  baked in.
+  baked in, and `run.py` shouts on an empty completion instead of letting a silent blank table
+  through.
+- **Battery templates ship pointed at one skill.** `run.py`'s `PROMPTS` and `score.py`'s
+  `DIMS`/`JUDGE_PROMPT` are an explainer example; re-point both for the skill under test, and set
+  `LLM_BASE_URL` to run against a local server instead of OpenRouter.
 - **Blindly following the linter or guard.** Findings are pattern-based and produce false
   positives; triage each, fix the real ones, record the false ones. Known Hermes artifacts: a
   nested `metadata.hermes` block triggers a false `missing-metadata` warning (the flat parser
@@ -130,7 +135,8 @@ must be able to resume from it alone. Template, routing table and naming rules:
 
 ## Verification
 
-- Sources were scanned before reading; none was executed or installed.
+- Sources were scanned before reading; none was executed or installed. On Hermes `scan_skill` is
+  the authority; off Hermes, `templates/scan_corpus.py` is a coarse stand-in (triage its findings).
 - `scan_skill` on the shipped skill returns `SAFE`; `lint_skill` has no real findings.
 - `diff -rq <deliverables/skill> ~/.hermes/skills/<category>/<skill>` is silent.
 - The shipped `SKILL.md` is small (description + SOP + filemap + issues); depth lives in

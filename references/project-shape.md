@@ -38,6 +38,8 @@ The single file a fresh session reads to resume. It carries, in order:
 ## Naming
 
 - `-` replaces spaces; `_` separates title sections (`Scene-2_Script_ENGLISH.md`).
+- Python file names use underscores (`test_structure.py`), never hyphens, so the module can be
+  imported by name.
 - Dates are `YYYY-MM-DD`.
 - Report files: `NN_<name>_<source>.md`. The source qualifier keeps two sources that share a
   skill name (e.g. two `code-explainer`s) distinct.

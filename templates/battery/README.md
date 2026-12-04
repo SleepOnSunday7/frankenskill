@@ -3,11 +3,26 @@
 Measure what the skill adds over the base agent, not what the skill looks like. Two files plus the
 prompts you choose.
 
+REWRITE PER SKILL: the harness ships pointed at an explainer. Before running it on a different
+skill, replace `PROMPTS` in `run.py` (one prompt per dimension) and the `DIMS` / `JUDGE_PROMPT`
+rubric in `score.py` (the shipped dimensions score explanations, not your skill).
+
 1. Copy `templates/battery/` into the project's `tests/`.
 2. Edit `run.py`: `TIERS` (same job, three capability levels), `PROMPTS` (one per dimension you want
 to see move), and `SKILL` (the built skill's `SKILL.md`).
 3. `python3 run.py` (resumable; rerun to retry errors and empty completions).
 4. `python3 score.py proxies` for a fast read, then `python3 score.py judge` for the blind scores.
+
+## Provider knobs
+
+The templates talk to any OpenAI-compatible server, not only OpenRouter:
+
+- `LLM_BASE_URL` sets the endpoint (default `https://openrouter.ai/api/v1`); point it at a local
+  model (e.g. the default chat endpoint on `127.0.0.1:8000`) or another provider.
+- `LLM_KEY_FILE` sets the key file (default `~/.config/openrouter.key`); `LLM_API_KEY` overrides it.
+- Set neither to call a keyless local server; no `Authorization` header is sent.
+
+A local run of this matrix took about two minutes.
 
 ## Rules that keep the test honest
 
@@ -24,5 +39,8 @@ to see move), and `SKILL` (the built skill's `SKILL.md`).
   a prompt built to stress it.
 - **Measure cost.** Length, latency and tokens sit beside the quality scores. A gain that doubles
   the answer is not a free gain.
-- **The key is a file, not the environment.** `~/.config/openrouter.key`, one line. The templates read
-  it there so nothing scrapes the process environment.
+- **The key is a file, not a scraped environment.** `~/.config/openrouter.key`, one line. The
+  templates read it there, or a path in `LLM_KEY_FILE`; `LLM_API_KEY` is the only environment
+  variable read, for a keyless local server.
+- **An empty completion is shouted, not swallowed.** Ten cells of blank output look like a clean
+  table. `run.py` warns per empty cell and counts them at the end.
