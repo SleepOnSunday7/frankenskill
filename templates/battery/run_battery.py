@@ -5,11 +5,11 @@ REWRITE PER SKILL before you trust a result:
 - PROMPTS: one prompt per dimension the skill's rules are meant to move. The example below is a
   single placeholder; replace it.
 - TIERS: the same job at three capability levels.
-- The judge rubric in score.py is written for an explainer; re-point DIMS and JUDGE_PROMPT there to
-  your skill's dimensions.
+- The judge rubric lives in rubric.json (see score_with_judge.py); re-point its dims and prompt to
+  your skill.
 
 Writes one JSONL row per cell and resumes: an errored or empty row is retried on the next run.
-Score with score.py.
+Score with score_with_judge.py.
 
 Provider knobs (see the battery README): BASE_URL points at OpenRouter by default; set it to a
 local or other OpenAI-compatible server (e.g. http://127.0.0.1:8000/v1). The key is read from

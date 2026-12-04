@@ -118,10 +118,10 @@ must be able to resume from it alone. Template, routing table and naming rules:
 - **Blind-judge pitfalls.** The judge needs a large token budget (a reasoning model spends it
   thinking and returns nothing); build its prompt by substitution, not `.format()`, so JSON braces
   cannot break it; treat empty completions as retryable, not as data. The harness template has these
-  baked in, and `run.py` shouts on an empty completion instead of letting a silent blank table
-  through.
-- **Battery templates ship pointed at one skill.** `run.py`'s `PROMPTS` and `score.py`'s
-  `DIMS`/`JUDGE_PROMPT` are an explainer example; re-point both for the skill under test, and set
+  baked in, `run_battery.py` shouts on an empty completion instead of letting a silent blank table
+  through, and `score_with_judge.py` judges each cell several times and flags a split vote.
+- **Battery templates ship pointed at one skill.** `run_battery.py`'s `PROMPTS` and `rubric.json`'s
+  dims/prompt are an explainer example; re-point both for the skill under test, and set
   `LLM_BASE_URL` to run against a local server instead of OpenRouter.
 - **Blindly following the linter or guard.** Findings are pattern-based and produce false
   positives; triage each, fix the real ones, record the false ones. Known Hermes artifacts: a
