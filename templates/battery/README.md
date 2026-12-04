@@ -56,4 +56,4 @@ A local run of this matrix took about two minutes.
   templates read it there, or a path in `LLM_KEY_FILE`; `LLM_API_KEY` is the only environment
   variable read, for a keyless local server.
 - **An empty completion is shouted, not swallowed.** Ten cells of blank output look like a clean
-  table. `run.py` warns per empty cell and counts them at the end.
+  table. `run_battery.py` warns per empty cell and counts them at the end.
