@@ -7,6 +7,16 @@ REWRITE PER SKILL: the harness ships pointed at an explainer. Before running it 
 skill, replace `PROMPTS` in `run.py` (one prompt per dimension) and the `DIMS` / `JUDGE_PROMPT`
 rubric in `score.py` (the shipped dimensions score explanations, not your skill).
 
+## The blocks
+
+- `check_artifact.py` `[script]` - deterministic validity (frontmatter, referenced paths, the
+  structural test). The first gate; no model.
+- `run.py` + `score.py` `[inference]` - the judged path; the explainer example in the steps below.
+
+## The steps
+
+0. **First gate, no model:** `python3 check_artifact.py <built_skill_dir>`. If it fails the artifact
+   is malformed; fix it before any judged run.
 1. Copy `templates/battery/` into the project's `tests/`.
 2. Edit `run.py`: `TIERS` (same job, three capability levels), `PROMPTS` (one per dimension you want
 to see move), and `SKILL` (the built skill's `SKILL.md`).

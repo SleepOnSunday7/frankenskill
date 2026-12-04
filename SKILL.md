@@ -73,7 +73,8 @@ outdated README, and a grep of the skill for builder vocabulary. The second pass
 
 **Ship**
 
-12. **Test and lint**: the structural test and one end-to-end run always; measure marginal value,
+12. **Test and lint**: the artifact gate first (`templates/battery/check_artifact.py`, deterministic,
+    no model), then the structural test and one end-to-end run always; measure marginal value,
     and prove with a battery any rule you would cut. Tests live outside the skill directory.
     Templates for the structural test and the battery are in `templates/`, along with
     `scan_corpus.py`, the offline corpus scanner.
