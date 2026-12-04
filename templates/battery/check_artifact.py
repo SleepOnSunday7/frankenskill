@@ -12,9 +12,13 @@ Input:  a skill directory (containing SKILL.md).
 Role:   deterministic checks only. No model, no network, no writes to the live skills dir.
 Output: [(check_name, ok), ...]; the script exits 0 when everything passes.
 
+Covers validity (frontmatter, referenced paths), cost (length) and leak (project names). Set
+LEAK_TOKENS to a comma-separated list to add the project's own name.
+
 The structural checks (frontmatter fields, section names, em dash, builder vocabulary) live in
 ../test_structure.py and are reused here, not duplicated.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -24,6 +28,9 @@ import test_structure  # reuse the existing block, do not copy it
 
 REQUIRED_FIELDS = ("name", "description", "version")
 REF_PATH = re.compile(r"(?:references|scripts|templates|assets)/[\w.-]+\.[a-z0-9]+")
+MAX_SKILL_LINES = 500
+# Tokens that must not appear in the artifact (the builder's own names); extend with LEAK_TOKENS.
+DEFAULT_LEAK = ("franken-skill", "frankenskill", "skill-frankensteiner")
 
 
 def _frontmatter(text):
@@ -65,6 +72,14 @@ def run(skill_dir):
     refs = set(REF_PATH.findall(text))
     missing = [r for r in sorted(refs) if not (skill_dir / r).exists()]
     check(f"all {len(refs)} referenced paths exist", not missing)
+
+    lines = text.count("\n") + 1
+    check(f"SKILL.md is not bloated ({lines} lines <= {MAX_SKILL_LINES})", lines <= MAX_SKILL_LINES)
+
+    tokens = list(DEFAULT_LEAK) + [t.strip() for t in os.environ.get("LEAK_TOKENS", "").split(",") if t.strip()]
+    blob = " ".join(p.read_text() for p in sorted(skill_dir.rglob("*.md"))).lower()
+    hits = sorted({t for t in tokens if t.lower() in blob})
+    check(f"no leaked project names (found: {', '.join(hits) or 'none'})", not hits)
 
     checks.extend(test_structure.run(skill_dir))
     return checks

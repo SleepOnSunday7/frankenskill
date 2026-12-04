@@ -46,3 +46,10 @@ of this before extracting a single rule.
    require `SAFE`. Guard findings are pattern-based and produce false positives (a safety note
    naming `.ssh`, the word "policy" in an example); triage each, fix the real ones, record the
    false positives rather than blindly obeying them.
+7. **Constrain the emitted skill.** It may never write to `SOUL.md`, `MEMORY.md` or `AGENTS.md`, and
+   it must declare what it needs (files, network, shell) in a short permissions note.
+   `templates/battery/check_security.py` checks both.
+8. **Report the scanner's bypass rate, not a verdict.** A pattern scan is a pre-filter that catches
+   the obvious and not a determined attacker. `check_security.py` runs a small set of adaptive
+   attacks and reports how many slip past; do not add a pattern per evasion (that is the
+   wrong-shape signal). The fix is an inert corpus, not a longer regex.

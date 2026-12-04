@@ -10,12 +10,14 @@ skill, replace `PROMPTS` in `run_battery.py` (one prompt per dimension) and the 
 ## The blocks
 
 - `check_artifact.py` `[script]` - deterministic validity (frontmatter, referenced paths, the
-  structural test). The first gate; no model.
+  structural test) plus cost (length) and leak (project name) checks. The first gate; no model.
 - `run_battery.py` + `score_with_judge.py` `[inference]` - the judged path; the explainer example
   below. The judge rubric is `rubric.json`, the one file to edit.
 - `check_routing.py` `[grey]` - does the skill fire on the right asks and stay quiet on near-misses.
   The model decides (forced yes/no), the script scores precision and recall. No judge. The cases are
   `routing_cases.json`, the one file to edit.
+- `check_security.py` `[script]` - the malice block: the emitted skill's constraints (no writes to
+  SOUL/MEMORY/AGENTS; declares what it needs) and the scanner's bypass rate.
 
 ## The steps
 
@@ -30,6 +32,8 @@ skill, replace `PROMPTS` in `run_battery.py` (one prompt per dimension) and the 
    blind, multi-vote scores. `score_with_judge.py calibrate 5` samples a few cells to hand-score.
 5. `python3 check_routing.py <built_skill_dir>` - does the skill fire on the asks it should, and stay
    quiet on near-misses? Edit `routing_cases.json` for your skill. Fails on a false positive.
+6. `python3 check_security.py <built_skill_dir>` - the two emitted-skill constraints, plus the
+   scanner's bypass rate.
 
 ## Provider knobs
 

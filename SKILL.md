@@ -141,6 +141,7 @@ must be able to resume from it alone. Template, routing table and naming rules:
 
 - Sources were scanned before reading; none was executed or installed. On Hermes `scan_skill` is
   the authority; off Hermes, `templates/scan_corpus.py` is a coarse stand-in (triage its findings).
+  Report its bypass rate (`templates/battery/check_security.py`), not only a verdict.
 - `scan_skill` on the shipped skill returns `SAFE`; `lint_skill` has no real findings.
 - `diff -rq <deliverables/skill> ~/.hermes/skills/<category>/<skill>` is silent.
 - The shipped `SKILL.md` is small (description + SOP + filemap + issues); depth lives in
