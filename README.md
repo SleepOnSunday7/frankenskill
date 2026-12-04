@@ -6,6 +6,7 @@ Upload this skill to your hermes agent --> give it a set of skills (i.e. the 10 
 
 I'm not technical. This was first and foremost, an attempt to apply some of the principles I've been learning. I'll be improving it as my understanding evolves. Always open to suggestions and feedback.
 
+
 <img width="722" height="481" alt="Screenshot 2026-12-03 at 10 45 05 PM" src="https://github.com/user-attachments/assets/0a2f72b6-58e7-417e-b845-902e67534a27" />
 
 
