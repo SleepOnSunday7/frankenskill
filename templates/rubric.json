@@ -1,0 +1,15 @@
+{
+  "_comment": "Template. Re-point for the skill under test. 'dims' are the dimensions the skill's rules are meant to move; 'prompts' are realistic tasks for that skill's job. Read by scripts/check_behaviour.py.",
+  "dims": [
+    "follows the required sequence or process",
+    "output has the required shape (sections, format)",
+    "omits none of the required elements",
+    "adds nothing the base agent would already do without being told",
+    "honest about uncertainty (no invented facts)"
+  ],
+  "prompts": [
+    {"id": "P1", "prompt": "<a realistic happy-path task for the skill>", "kind": "happy-path"},
+    {"id": "P2", "prompt": "<a second happy-path task, phrased differently>", "kind": "happy-path"},
+    {"id": "P3", "prompt": "<an edge case: missing precondition or a conflicting instruction>", "kind": "edge"}
+  ]
+}

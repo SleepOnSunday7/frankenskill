@@ -1,8 +1,0 @@
-{
-  "_note": "EXAMPLE ONLY: an explainer rubric. Replace dims and prompt for your skill. This is the one file the tester edits for Block 2.",
-  "judge_model": "minimax/minimax-m3",
-  "votes": 3,
-  "max_tokens": 2000,
-  "dims": ["glossed", "concrete", "meaning", "shape_fit", "offer"],
-  "prompt": "You are scoring one explanation of a concept, blind to how it was produced.\nQuestion: __Q__\n\nAnswer:\n__A__\n\nScore each 0-2 (0 absent, 1 partial, 2 clear):\n- glossed: terms of art defined at first use\n- concrete: at least one concrete example\n- meaning: says what it means for the reader\n- shape_fit: the structure fits the kind of concept\n- offer: offers to go deeper or produce an artifact\nLength and effort are not quality: do not reward a longer answer for being longer.\nReply with ONLY JSON: {\"glossed\":n,\"concrete\":n,\"meaning\":n,\"shape_fit\":n,\"offer\":n,\"note\":\"<=12 words\"}"
-}

@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Behavioural gate: does the skill beat the no-skill arm on the target tasks?
+
+Runs every target prompt with and without the skill, scores the pairs blind, and
+computes the per-dimension difference. The gate passes only when the skill does
+not lose on any dimension and wins overall.
+
+    LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=qwen \
+        python3 check_behaviour.py --skill /path/to/skill --runs 2
+
+The with-arm loads the skill the way the agent loads it: the description and the
+SKILL.md body (the on-trigger layer). It deliberately does not inline the
+references, because a one-shot completion cannot exercise the on-demand layer,
+and inflating the with-arm would bias the comparison.
+
+An empty completion is never data. A reasoning model returns an empty `content`
+with its text in `reasoning_content` and `finish_reason: length` when it runs out
+of tokens; this harness retries once with a larger cap, then shouts rather than
+scoring a blank. Judge cells that fail to parse are counted and reported, never
+averaged away as a tie.
+
+Exit code is non-zero when the gate fails.
+
+    --fake   substitutes a stub model, so the harness itself can be tested with
+             no endpoint (set FAKE_BETTER=without to watch the gate fail).
+"""
+
+import argparse
+import json
+import os
+import random
+import statistics
+import sys
+import tempfile
+import urllib.request
+
+LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "http://127.0.0.1:8000/v1")
+LLM_MODEL = os.environ.get("LLM_MODEL", "local-model")
+API_KEY = os.environ.get("LLM_API_KEY", "not-needed")
+MAX_TOKENS = int(os.environ.get("LLM_MAX_TOKENS", "12000"))
+VOTES = int(os.environ.get("JUDGE_VOTES", "3"))
+JUDGE_BASE_URL = os.environ.get("JUDGE_BASE_URL", LLM_BASE_URL)
+JUDGE_MODEL = os.environ.get("JUDGE_MODEL", LLM_MODEL)
+
+JUDGE_TEMPLATE = """You are a blind evaluator. Two answers to the same task are shown,
+A and B, in random order. You do not know which system produced which.
+
+TASK:
+__TASK__
+
+DIMENSIONS (score each for BOTH answers, 1 to 5):
+__DIMS__
+
+ANSWER A:
+__A__
+
+ANSWER B:
+__B__
+
+Return ONLY the JSON object, nothing else, no code fences:
+{"dimensions": {"<dimension>": {"A": <int 1-5>, "B": <int 1-5>}},
+ "winner": "A" | "B" | "tie"}"""
+
+
+def read_skill(skill_dir):
+    """The on-trigger layer only: frontmatter description plus the body."""
+    text = open(os.path.join(skill_dir, "SKILL.md"), encoding="utf-8").read()
+    body = text.split("\n---\n", 1)[1] if text.startswith("---") and "\n---\n" in text else text
+    return body.strip()
+
+
+def _post(base_url, payload):
+    """Return (content, finish_reason)."""
+    req = urllib.request.Request(
+        base_url.rstrip("/") + "/chat/completions", data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + API_KEY})
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        choice = json.loads(resp.read())["choices"][0]
+    return (choice["message"].get("content") or "", choice.get("finish_reason") or "")
+
+
+def _gen(base_url, model, messages, tag):
+    """One completion, retried once with a bigger cap if it ran out of tokens."""
+    payload = {"model": model, "max_tokens": MAX_TOKENS, "temperature": 0.0, "messages": messages}
+    content, fr = _post(base_url, payload)
+    if not content and fr in ("length", "max_tokens"):
+        payload["max_tokens"] = MAX_TOKENS * 3
+        content, fr = _post(base_url, payload)
+    if not content:
+        print("WARNING: empty completion (%s, finish_reason=%s, max_tokens=%d): a reasoning "
+              "model may be spending the budget thinking; raise LLM_MAX_TOKENS"
+              % (tag, fr or "?", payload["max_tokens"]), file=sys.stderr)
+    return content.strip()
+
+
+def chat(system, user):
+    return _gen(LLM_BASE_URL, LLM_MODEL,
+                [{"role": "system", "content": system}, {"role": "user", "content": user}], "arm")
+
+
+def judge(prompt):
+    return _gen(JUDGE_BASE_URL, JUDGE_MODEL, [{"role": "user", "content": prompt}], "judge")
+
+
+def parse_json(text):
+    t = text.strip()
+    if t.startswith("```"):
+        t = t.split("\n", 1)[1] if "\n" in t else t
+        t = t.rsplit("```", 1)[0]
+    s, e = t.find("{"), t.rfind("}")
+    if s == -1 or e == -1:
+        return None
+    try:
+        return json.loads(t[s:e + 1])
+    except json.JSONDecodeError:
+        return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--skill", required=True)
+    ap.add_argument("--rubric", default=os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "..", "templates", "rubric.json"))
+    ap.add_argument("--runs", type=int, default=2)
+    ap.add_argument("--tolerance", type=float, default=0.5)
+    ap.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "behaviour-results.json"),
+                    help="write the run here; never inside the skill directory")
+    ap.add_argument("--fake", action="store_true", help="stub the model (test the harness)")
+    args = ap.parse_args()
+
+    rubric = json.load(open(args.rubric, encoding="utf-8"))
+    dims, prompts = rubric["dims"], rubric["prompts"]
+    body = read_skill(args.skill)
+    sys_with = "You are an assistant. A skill is available; follow it.\n\n" + body
+    sys_without = "You are an assistant."
+    run_arm = (lambda s, u: _fake_arm(s, u)) if args.fake else chat
+
+    empties, cells = 0, []
+    for p in prompts:
+        for run in range(1, args.runs + 1):
+            outs = {}
+            for arm, system in (("with", sys_with), ("without", sys_without)):
+                out = run_arm(system, p["prompt"])
+                if not out:
+                    empties += 1
+                outs[arm] = out
+            cells.append({"id": p["id"], "run": run, **outs})
+
+    rng = random.Random(0)
+    with_scores = {d: [] for d in dims}
+    without_scores = {d: [] for d in dims}
+    splits = judge_fail = 0
+    for c in cells:
+        w, wo = c["with"], c["without"]
+        if not w or not wo:
+            continue
+        flip = rng.random() < 0.5
+        a, b = (wo, w) if flip else (w, wo)
+        a_is_with = not flip
+        votes = []
+        for _ in range(VOTES):
+            if args.fake:
+                v = _fake_verdict(dims, a_is_with)
+            else:
+                v = parse_json(judge(JUDGE_TEMPLATE.replace("__TASK__", c["id"])
+                                     .replace("__DIMS__", "\n".join("- " + d for d in dims))
+                                     .replace("__A__", a).replace("__B__", b)))
+            if not v:
+                judge_fail += 1
+                continue
+            votes.append(v.get("winner"))
+            for d in dims:
+                cell = v.get("dimensions", {}).get(d)
+                if cell:
+                    with_scores[d].append(cell["A"] if a_is_with else cell["B"])
+                    without_scores[d].append(cell["B"] if a_is_with else cell["A"])
+        if len(set(votes)) > 1:
+            splits += 1
+
+    deltas = {d: round(_mean(with_scores[d]) - _mean(without_scores[d]), 2) for d in dims}
+    report = {"skill": args.skill, "dims": dims, "deltas": deltas,
+              "with_mean": {d: _round(with_scores[d]) for d in dims},
+              "without_mean": {d: _round(without_scores[d]) for d in dims},
+              "cells": cells, "split_cells": splits, "empty_cells": empties,
+              "judge_parse_failures": judge_fail}
+    json.dump(report, open(args.out, "w", encoding="utf-8"), indent=2)
+
+    scored = any(with_scores[d] for d in dims)
+    loses = [d for d in dims if deltas[d] < -args.tolerance]
+    overall = round(statistics.mean(deltas.values()), 2) if deltas else 0.0
+    passed = scored and (not loses) and overall > 0
+
+    print("check_behaviour: %s" % os.path.basename(args.skill.rstrip("/")))
+    print("  %-52s %8s" % ("dimension (with - without)", "delta"))
+    for d in dims:
+        print("  %-52s %+8.2f" % (d[:52], deltas[d]))
+    print("  overall mean delta %+0.2f   split cells %d   empty cells %d   judge parse fails %d"
+          % (overall, splits, empties, judge_fail))
+    if not scored:
+        print("  RESULT: FAIL (judge produced no parseable verdicts; raise LLM_MAX_TOKENS "
+              "or use a judge from a different model family)")
+    elif loses:
+        print("  RESULT: FAIL (loses on: %s)" % ", ".join(loses))
+    elif overall <= 0:
+        print("  RESULT: FAIL (no win: the skill does not beat the no-skill arm)")
+    else:
+        print("  RESULT: PASS")
+    return 0 if passed else 1
+
+
+def _mean(xs):
+    return statistics.mean(xs) if xs else 0.0
+
+
+def _round(xs):
+    return round(statistics.mean(xs), 2) if xs else None
+
+
+def _fake_arm(system, user):
+    arm = "with" if "skill is available" in system else "without"
+    return "ANSWER[%s]" % arm
+
+
+def _fake_verdict(dims, a_is_with):
+    better = os.environ.get("FAKE_BETTER", "with")
+    w_sc, o_sc = (5, 2) if better == "with" else (2, 5)
+    return {"dimensions": {d: {"A": (w_sc if a_is_with else o_sc),
+                               "B": (o_sc if a_is_with else w_sc)} for d in dims},
+            "winner": "A" if a_is_with else "B"}
+
+
+if __name__ == "__main__":
+    sys.exit(main())

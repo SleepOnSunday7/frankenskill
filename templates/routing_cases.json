@@ -1,0 +1,15 @@
+{
+  "_comment": "Template. 'positive' = phrasings that SHOULD trigger the skill; 'near_miss' = adjacent requests that must NOT. Read by scripts/check_routing.py; the pass condition is that no near_miss fires. Hold out two or three positives: never edit the description against them, only measure.",
+  "positive": [
+    "please build me a skill for <the job>, here are some examples to draw from",
+    "i want to turn this process into a reusable skill",
+    "rebuild the <x> skill using these sources",
+    "consolidate these overlapping skills into one"
+  ],
+  "near_miss": [
+    "write a one-off script that does <adjacent thing>",
+    "explain how <x> works",
+    "install this third-party skill for me",
+    "make a single small edit to an existing skill"
+  ]
+}
