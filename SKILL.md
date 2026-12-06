@@ -122,9 +122,9 @@ Three gates, cheapest first. The first two are deterministic; the third needs a 
 
 - **Artifact:** `python3 scripts/check_skill.py <skill-dir>` passes (frontmatter, sections, body
   budget, no em dash, no provenance markers, no identity-file writes, referenced paths exist).
-- **Routing:** `python3 scripts/check_routing.py --skill <skill-dir>` fails on a false positive (a
+- **Routing:** `python3 scripts/check_routing.py --skill <skill-dir> --cases <cases.json>` fails on a false positive (a
   near-miss that fires), not only on a missed positive.
-- **Behaviour:** `python3 scripts/check_behaviour.py --skill <skill-dir>` runs the target tasks with
+- **Behaviour:** `python3 scripts/check_behaviour.py --skill <skill-dir> --rubric <rubric.json>` runs the target tasks with
   and without the skill, scores them blind, and fails unless the skill beats the no-skill arm.
 - Every source was scanned before it was read; none was executed or installed. `scripts/scan_corpus.py`
   is the offline scanner; triage its findings, and report its **bypass rate** (`--probes`), not only

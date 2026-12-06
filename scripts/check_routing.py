@@ -3,15 +3,15 @@
 
 Routing is tested as a forced choice, never by a judge. Two modes:
 
-    check_routing.py --skill <dir>            static keyword lint (no model)
-    check_routing.py --skill <dir> --live     ask the model, count hits and misses
+    check_routing.py --skill <dir> --cases cases.json            static keyword lint (no model)
+    check_routing.py --skill <dir> --cases cases.json --live     ask the model, count hits and misses
 
 The gate is false-positive first: a near-miss that fires fails the run even when
 every positive also fires, because an over-triggering skill runs the wrong skill
 and nobody notices. Hold out two or three positives in the cases file and never
 tune the description against them.
 
-Cases file (default: this skill's templates/routing_cases.json):
+Cases file (required):
 
     {"positive": ["...", "..."], "near_miss": ["...", "..."]}
 
@@ -42,6 +42,13 @@ __REQ__
 
 Answer ONLY with JSON: {"load": true} or {"load": false}."""
 
+PLACEHOLDER = re.compile(r"<(?:[a-z]|[a-z][^<>\n]*\s[^<>\n]*)>")
+
+
+def placeholders(strings):
+    """Return the strings that still hold template text such as <the job>."""
+    return [s for s in strings if PLACEHOLDER.search(s)]
+
 
 def description_of(skill_dir):
     text = open(os.path.join(skill_dir, "SKILL.md"), encoding="utf-8").read()
@@ -71,14 +78,19 @@ def ask(desc, req):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skill", required=True)
-    ap.add_argument("--cases", default=os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "templates", "routing_cases.json"))
+    ap.add_argument("--cases", required=True,
+                    help="your cases JSON: a filled-in copy of templates/routing_cases.json")
     ap.add_argument("--live", action="store_true")
     args = ap.parse_args()
 
     cases = json.load(open(args.cases, encoding="utf-8"))
     positives = cases.get("positive", [])
     near = cases.get("near_miss", [])
+    left = placeholders(positives + near)
+    if left:
+        print("error: %s still holds template placeholders; replace every <...> with real "
+              "text: %s" % (args.cases, "; ".join(repr(s) for s in left)), file=sys.stderr)
+        return 2
     desc = description_of(args.skill)
 
     if not args.live:

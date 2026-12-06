@@ -6,7 +6,7 @@ computes the per-dimension difference. The gate passes only when the skill does
 not lose on any dimension and wins on at least one.
 
     LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=qwen \
-        python3 check_behaviour.py --skill /path/to/skill
+        python3 check_behaviour.py --skill /path/to/skill --rubric rubric.json
 
 The with-arm loads the skill the way the agent loads it: the description and the
 SKILL.md body (the on-trigger layer). It deliberately does not inline the
@@ -61,6 +61,14 @@ __B__
 Return ONLY the JSON object, nothing else, no code fences:
 {"dimensions": {"<dimension>": {"A": <int 1-5>, "B": <int 1-5>}},
  "winner": "A" | "B" | "tie"}"""
+
+
+PLACEHOLDER = re.compile(r"<(?:[a-z]|[a-z][^<>\n]*\s[^<>\n]*)>")
+
+
+def placeholders(strings):
+    """Return the strings that still hold template text such as <the job>."""
+    return [s for s in strings if PLACEHOLDER.search(s)]
 
 
 def build_judge_prompt(task, dims, a, b):
@@ -133,8 +141,8 @@ def parse_json(text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skill", required=True)
-    ap.add_argument("--rubric", default=os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "templates", "rubric.json"))
+    ap.add_argument("--rubric", required=True,
+                    help="your rubric JSON: a filled-in copy of templates/rubric.json")
     ap.add_argument("--runs", type=int, default=1, help="runs per prompt; use 3 for a discipline skill")
     ap.add_argument("--tolerance", type=float, default=0.0,
                     help="allowed loss per dimension before the gate fails")
@@ -145,6 +153,11 @@ def main():
 
     rubric = json.load(open(args.rubric, encoding="utf-8"))
     dims, prompts = rubric["dims"], rubric["prompts"]
+    left = placeholders([p["prompt"] for p in prompts])
+    if left:
+        print("error: %s still holds template placeholders; replace every <...> with real "
+              "text: %s" % (args.rubric, "; ".join(repr(s) for s in left)), file=sys.stderr)
+        return 2
     body = read_skill(args.skill)
     sys_with = "You are an assistant. A skill is available; follow it.\n\n" + body
     sys_without = "You are an assistant."

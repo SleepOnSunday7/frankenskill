@@ -24,8 +24,9 @@ job first, each with:
 - `expected`: what a good answer does (checked on a live run).
 - `kind`: `happy-path`, `edge`, or `negative-trigger`.
 
-Save them in `templates/rubric.json` (`prompts`) and `templates/routing_cases.json`
-(`positive` / `near_miss`). Re-point both at the skill under test.
+Copy `templates/rubric.json` and `templates/routing_cases.json` into the project's `builder-logs/`,
+fill in prompts, positive and near_miss, and pass the copies with `--rubric` and `--cases`. Both
+scripts refuse a file that still holds <...> placeholders.
 
 ## 2. Baseline gate (RED), before design
 
