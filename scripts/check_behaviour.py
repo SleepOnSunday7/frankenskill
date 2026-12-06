@@ -151,6 +151,11 @@ def main():
     ap.add_argument("--fake", action="store_true", help="stub the model (test the harness)")
     args = ap.parse_args()
 
+    if not args.fake and JUDGE_MODEL == LLM_MODEL and JUDGE_BASE_URL == LLM_BASE_URL:
+        print("WARNING: the judge is the same model as the arms; set JUDGE_MODEL and "
+              "JUDGE_BASE_URL to a different model family to reduce self-preference.",
+              file=sys.stderr)
+
     rubric = json.load(open(args.rubric, encoding="utf-8"))
     dims, prompts = rubric["dims"], rubric["prompts"]
     left = placeholders([p["prompt"] for p in prompts])

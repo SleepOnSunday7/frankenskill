@@ -95,7 +95,7 @@ The judge needs a large token budget (a reasoning model spends it thinking and r
 its prompt by substitution, not `.format()`, so JSON braces cannot break it. Treat an empty completion
 as retryable, not as data; `check_behaviour.py` shouts on an empty cell rather than scoring it. Judge
 each pair several times and flag a split vote rather than hiding it. Use a judge from a different
-model family than the arm when you can.
+model family than the arm when you can; the script warns when they match.
 
 ## 9. Blind A/B for an improvement
 
