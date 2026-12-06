@@ -50,6 +50,44 @@ def placeholders(strings):
     return [s for s in strings if PLACEHOLDER.search(s)]
 
 
+CHOICE_PROMPT = """An assistant has these skills. Pick the one it should load for the
+user request below, or none.
+
+SKILLS:
+__LIST__
+
+USER REQUEST:
+__REQ__
+
+Answer ONLY with JSON: {"skill": "<exact skill name>"} or {"skill": "none"}."""
+
+
+def name_of(skill_dir):
+    text = open(os.path.join(skill_dir, "SKILL.md"), encoding="utf-8").read()
+    m = re.search(r"^name:\s*(.+)$", text, re.M)
+    return m.group(1).strip().strip('"').strip("'") if m else ""
+
+
+def build_choice_prompt(skills, req):
+    listing = "\n".join("- %s: %s" % (s["name"], s["description"]) for s in skills)
+    return re.sub(r"__(LIST|REQ)__",
+                  lambda m: {"__LIST__": listing, "__REQ__": req}[m.group(0)], CHOICE_PROMPT)
+
+
+def ask_choice(skills, req):
+    body = json.dumps({
+        "model": LLM_MODEL, "max_tokens": 200, "temperature": 0.0,
+        "messages": [{"role": "user", "content": build_choice_prompt(skills, req)}],
+    }).encode()
+    r = urllib.request.Request(
+        LLM_BASE_URL.rstrip("/") + "/chat/completions", data=body,
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + API_KEY})
+    with urllib.request.urlopen(r, timeout=120) as resp:
+        out = (json.loads(resp.read())["choices"][0]["message"]["content"] or "").strip()
+    m = re.search(r'"skill"\s*:\s*"([^"]+)"', out)
+    return m.group(1) if m else None
+
+
 def description_of(skill_dir):
     text = open(os.path.join(skill_dir, "SKILL.md"), encoding="utf-8").read()
     m = re.search(r"^description:\s*(.+)$", text, re.M)
@@ -81,7 +119,10 @@ def main():
     ap.add_argument("--cases", required=True,
                     help="your cases JSON: a filled-in copy of templates/routing_cases.json")
     ap.add_argument("--live", action="store_true")
+    ap.add_argument("--others", help="JSON list of {name, description} for the other installed skills (needs --live)")
     args = ap.parse_args()
+    if args.others and not args.live:
+        ap.error("--others needs --live")
 
     cases = json.load(open(args.cases, encoding="utf-8"))
     positives = cases.get("positive", [])
@@ -107,11 +148,16 @@ def main():
         print("  RESULT: LINT ONLY, %d warning(s). Not a gate: run with --live." % (len(misses) + len(risky)))
         return 0
 
-    fp = []
-    for q in near:
-        if ask(desc, q) is True:
-            fp.append(q)
-    misses = [q for q in positives if ask(desc, q) is not True]
+    if args.others:
+        target = name_of(args.skill)
+        skills = json.load(open(args.others, encoding="utf-8")) + [
+            {"name": target, "description": desc}]
+        fires = lambda q: ask_choice(skills, q) == target
+    else:
+        fires = lambda q: ask(desc, q) is True
+
+    fp = [q for q in near if fires(q)]
+    misses = [q for q in positives if not fires(q)]
     recall = (len(positives) - len(misses)) / len(positives) if positives else 1.0
 
     print("check_routing (live): %s" % os.path.basename(args.skill.rstrip("/")))
