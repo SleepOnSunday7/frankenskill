@@ -1,6 +1,6 @@
 # Frankenskill
 
-A skill for building **one skill from a corpus of many** — and proving by behaviour that it works.
+A skill for building **one skill from a corpus of many**, and proving by behaviour that it works.
 
 Give it a set of existing skills or repos that all attempt the same job (say, the ten best skills
 that try to do X). It reads what each one knows, merges the useful rules, drops the rest, settles the
@@ -14,20 +14,20 @@ not a document that reads well.
 
 The build runs as **eight blocks**:
 
-1. **Survey** — scaffold the project; record the sources.
-2. **Baseline (RED)** — run a fresh agent on the target tasks with no skill; capture what it gets wrong. No failure, no skill.
-3. **Mine** — per source: scan it, read it in full, write one report rating every rule.
-4. **Merge** — consolidate: de-duplicate, settle conflicts by precedence, cut.
-5. **Design** — the plan (shape, size budget, what is cut), then the component blueprint.
-6. **Build** — write the skill one component per turn: a thin hot path, depth in `references/`.
-7. **Prove** — the gate: the skill must beat the no-skill arm, and its routing must be clean.
-8. **Ship** — install the skill only, prove the copy matches, archive the predecessor.
+1. **Survey**: scaffold the project; record the sources.
+2. **Baseline (RED)**: run a fresh agent on the target tasks with no skill; capture what it gets wrong. No failure, no skill.
+3. **Mine**: per source: scan it, read it in full, write one report rating every rule.
+4. **Merge**: consolidate: de-duplicate, settle conflicts by precedence, cut.
+5. **Design**: the plan (shape, size budget, what is cut), then the component blueprint.
+6. **Build**: write the skill one component per turn: a thin hot path, depth in `references/`.
+7. **Prove**: the gate: the skill must beat the no-skill arm, and its routing must be clean.
+8. **Ship**: install the skill only, prove the copy matches, archive the predecessor.
 
 ## The gates (shipped as scripts)
 
 | Gate | Script | Fails when |
 | ---- | ------ | ---------- |
-| Artifact | `scripts/check_skill.py` | frontmatter, size, em dash, provenance, or a missing reference path |
+| Artifact | `scripts/check_skill.py` | frontmatter, size, provenance, or a missing reference path |
 | Routing | `scripts/check_routing.py` | a near-miss fires (a false positive) |
 | Behaviour | `scripts/check_behaviour.py` | the skill does not beat the no-skill arm |
 | Corpus scan | `scripts/scan_corpus.py` | a source reads as unsafe; `--probes` reports the bypass rate |

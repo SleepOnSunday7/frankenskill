@@ -8,7 +8,7 @@ self-scored.
 
 | Gate | Script | Deterministic | Fails when |
 | ---- | ------ | ------------- | ---------- |
-| Artifact | `scripts/check_skill.py` | yes | frontmatter, sections, budget, em dash, provenance, identity-file write, or a missing reference path |
+| Artifact | `scripts/check_skill.py` | yes | frontmatter, sections, budget, provenance, identity-file write, or a missing reference path |
 | Routing | `scripts/check_routing.py` | static: yes; live: needs a model | a near-miss fires (false positive), or a positive is missed |
 | Behaviour | `scripts/check_behaviour.py` | needs a model | the skill does not beat the no-skill arm on the rubric |
 

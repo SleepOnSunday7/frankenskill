@@ -7,7 +7,7 @@ Checks a skill directory with no model in the loop:
   2. description        non-empty, one line
   3. sections          at least one '## ' heading
   4. budget            body under 500 lines and under 3000 words
-  5. em-dash           no em dash (U+2014) anywhere
+  5. em-dash           warns on an em dash (U+2014)
   6. provenance        no '(see rule' / 'per rule', and none of LEAK_TOKENS
   7. identity-files    does not instruct a write to SOUL.md / MEMORY.md / AGENTS.md
   8. paths            every references/, scripts/ or templates/ path in SKILL.md exists
@@ -101,7 +101,7 @@ def main(argv):
 
     # 5 em dash
     if EM_DASH in text:
-        checks.append(("em-dash", "FAIL", "contains U+2014"))
+        checks.append(("em-dash", "WARN", "contains U+2014; replace with a colon, comma or parentheses"))
     else:
         checks.append(("em-dash", "PASS", "none"))
 
