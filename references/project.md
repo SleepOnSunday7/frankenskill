@@ -42,13 +42,6 @@ The single file a fresh session reads to resume. It carries, in order:
 - Report files: `NN_<name>_<source>.md`. The source qualifier keeps two sources that share a name
   distinct.
 
-## Clean room
-
-Nothing from `research-reports/` or `builder-logs/` is ever copied into `deliverables/`. The skill is
-written as original text from the blueprint. The skill directory carries no provenance, no references
-back to the build's own rules, no decision logs. Human and test material lives in the project, never
-inside the skill.
-
 ## Install
 
 Copy the **skill only** (never the project reports) into the skills directory, then prove the pair
