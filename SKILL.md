@@ -1,7 +1,7 @@
 ---
 name: franken-skill
 description: "Use when building one skill from a corpus of sources."
-version: 1.2.0
+version: 1.3.0
 license: MIT
 platforms:
   - linux
