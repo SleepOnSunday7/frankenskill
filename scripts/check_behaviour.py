@@ -140,7 +140,7 @@ def parse_json(text):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--skill", required=True)
+    ap.add_argument("--skill")
     ap.add_argument("--rubric", required=True,
                     help="your rubric JSON: a filled-in copy of templates/rubric.json")
     ap.add_argument("--runs", type=int, default=1, help="runs per prompt; use 3 for a discipline skill")
@@ -149,9 +149,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "behaviour-results.json"),
                     help="write the run here; never inside the skill directory")
     ap.add_argument("--fake", action="store_true", help="stub the model (test the harness)")
+    ap.add_argument("--without-only", action="store_true", help="baseline: run only the no-skill arm and save the answers; no judge, no gate")
     args = ap.parse_args()
+    if not args.skill and not args.without_only:
+        ap.error("--skill is required unless --without-only is set")
 
-    if not args.fake and JUDGE_MODEL == LLM_MODEL and JUDGE_BASE_URL == LLM_BASE_URL:
+    if not args.fake and not args.without_only and JUDGE_MODEL == LLM_MODEL and JUDGE_BASE_URL == LLM_BASE_URL:
         print("WARNING: the judge is the same model as the arms; set JUDGE_MODEL and "
               "JUDGE_BASE_URL to a different model family to reduce self-preference.",
               file=sys.stderr)
@@ -163,10 +166,21 @@ def main():
         print("error: %s still holds template placeholders; replace every <...> with real "
               "text: %s" % (args.rubric, "; ".join(repr(s) for s in left)), file=sys.stderr)
         return 2
-    body = read_skill(args.skill)
-    sys_with = "You are an assistant. A skill is available; follow it.\n\n" + body
     sys_without = "You are an assistant."
     run_arm = (lambda s, u: _fake_arm(s, u)) if args.fake else chat
+
+    if args.without_only:
+        cells = [{"id": p["id"], "prompt": p["prompt"], "run": r,
+                  "without": run_arm(sys_without, p["prompt"])}
+                 for p in prompts for r in range(1, args.runs + 1)]
+        json.dump({"mode": "baseline", "cells": cells},
+                  open(args.out, "w", encoding="utf-8"), indent=2)
+        print("check_behaviour: baseline saved to %s (%d answers); read them for "
+              "failures. No gate is applied." % (args.out, len(cells)))
+        return 0
+
+    body = read_skill(args.skill)
+    sys_with = "You are an assistant. A skill is available; follow it.\n\n" + body
 
     empties, cells = 0, []
     for p in prompts:

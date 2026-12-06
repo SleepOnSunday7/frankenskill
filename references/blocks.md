@@ -41,9 +41,7 @@ exact URLs and the report filename for each. Nothing else yet.
 
 ## Block 2: Baseline (the RED gate)
 
-Write 2 or 3 target prompts a real user would give for the job. Dispatch a fresh agent per prompt,
-with no skill present and no mention of your analysis. Capture verbatim what it did, what it got
-wrong, what it rationalised. The failures become the skill's test scenarios, the keyword sources for
+Write 2 or 3 target prompts a real user would give for the job. Run `python3 scripts/check_behaviour.py --without-only --rubric <rubric.json>`: it answers each prompt with no skill present and saves the answers. Read them and record verbatim what each got wrong and what it rationalised. The script makes one-shot calls, not agent runs; for a job that needs tools, also run a fresh agent by hand. The failures become the skill's test scenarios, the keyword sources for
 its description, and the specific behaviours the body must counter. If nothing fails, stop: the base
 agent already handles the task and a skill is duplicate weight. Record the finding.
 

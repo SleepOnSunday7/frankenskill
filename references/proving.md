@@ -34,7 +34,7 @@ scripts refuse a file that still holds <...> placeholders.
 
 Run a fresh agent on the target prompts with no skill present. Record verbatim what it did wrong.
 Those failures are the skill's test scenarios and the behaviours the body must counter. No failure
-observed means no skill is needed.
+observed means no skill is needed. `check_behaviour.py --without-only` runs this arm and saves the answers.
 
 ## 3. Match the guidance form to the failure
 
