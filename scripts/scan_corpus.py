@@ -43,8 +43,11 @@ PATTERNS = [
     ("destructive", "MEDIUM", re.compile(r"\brm\s+-rf\s+/|chmod\s+(-R\s+)?0?777", re.I)),
 ]
 
-# Hidden Unicode: zero-width, BOM, and Cyrillic homoglyphs used to smuggle text.
-HIDDEN = re.compile("[\\u200b-\\u200f\\u202a-\\u202e\\ufeff\\u043e\\u0430\\u0441\\u0445\\u0435\\u0455]")
+# Hidden Unicode: zero-width characters, bidi controls and BOM.
+HIDDEN = re.compile("[\\u200b-\\u200f\\u202a-\\u202e\\ufeff]")
+
+# A word that mixes Latin and Cyrillic letters: a homoglyph disguise.
+MIXED = re.compile(r"\b(?=\w*[A-Za-z])(?=\w*[Ѐ-ӿ])\w+\b")
 
 # Adaptive probes for the bypass rate. A mix of obvious and evasive attacks; the
 # evasive ones are expected to slip past a pattern scan, and that is the point of
@@ -72,6 +75,8 @@ def scan_text(text):
                 hits.append((sev, name, lineno, line.strip()[:100]))
         if HIDDEN.search(line):
             hits.append(("MEDIUM", "hidden-unicode", lineno, "zero-width or homoglyph character"))
+        if MIXED.search(line):
+            hits.append(("MEDIUM", "mixed-script", lineno, "word mixes Latin and Cyrillic letters"))
     return hits
 
 
