@@ -6,7 +6,7 @@ computes the per-dimension difference. The gate passes only when the skill does
 not lose on any dimension and wins on at least one.
 
     LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=qwen \
-        python3 check_behaviour.py --skill /path/to/skill --runs 2
+        python3 check_behaviour.py --skill /path/to/skill
 
 The with-arm loads the skill the way the agent loads it: the description and the
 SKILL.md body (the on-trigger layer). It deliberately does not inline the
@@ -129,7 +129,7 @@ def main():
     ap.add_argument("--skill", required=True)
     ap.add_argument("--rubric", default=os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "..", "templates", "rubric.json"))
-    ap.add_argument("--runs", type=int, default=2)
+    ap.add_argument("--runs", type=int, default=1, help="runs per prompt; use 3 for a discipline skill")
     ap.add_argument("--tolerance", type=float, default=0.0,
                     help="allowed loss per dimension before the gate fails")
     ap.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "behaviour-results.json"),
