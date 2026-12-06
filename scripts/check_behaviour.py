@@ -73,8 +73,14 @@ def build_judge_prompt(task, dims, a, b):
 def read_skill(skill_dir):
     """The on-trigger layer only: frontmatter description plus the body."""
     text = open(os.path.join(skill_dir, "SKILL.md"), encoding="utf-8").read()
-    body = text.split("\n---\n", 1)[1] if text.startswith("---") and "\n---\n" in text else text
-    return body.strip()
+    desc, body = "", text
+    if text.startswith("---") and "\n---\n" in text:
+        front, body = text[3:].split("\n---\n", 1)
+        m = re.search(r"^description:\s*(.+)$", front, re.M)
+        if m:
+            desc = m.group(1).strip().strip('"').strip("'")
+    body = body.strip()
+    return ("Skill description: %s\n\n%s" % (desc, body)) if desc else body
 
 
 def _post(base_url, payload):
