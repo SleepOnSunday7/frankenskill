@@ -7,7 +7,7 @@ that try to do X). It reads what each one knows, merges the useful rules, drops 
 shape top-down, and writes one thinner skill. Before it ships, a fresh agent must do **better with the
 skill than without it**; that behavioural difference is the gate, not how good the text reads.
 
-This is version 2, a from-scratch rebuild. It is behaviour-first: a skill is a behaviour that changed,
+It is behaviour-first: a skill is a behaviour that changed,
 not a document that reads well.
 
 ## What it does
