@@ -177,7 +177,7 @@ def main():
     rng = random.Random(0)
     with_scores = {d: [] for d in dims}
     without_scores = {d: [] for d in dims}
-    splits = judge_fail = 0
+    splits = judge_fail = pair_wins = pair_losses = pair_ties = 0
     for c in cells:
         w, wo = c["with"], c["without"]
         if not w or not wo:
@@ -202,11 +202,23 @@ def main():
                     without_scores[d].append(cell["B"] if a_is_with else cell["A"])
         if len(set(votes)) > 1:
             splits += 1
+        if votes:
+            w = sum(1 for v in votes if v == ("A" if a_is_with else "B"))
+            o = sum(1 for v in votes if v == ("B" if a_is_with else "A"))
+            if w > o:
+                pair_wins += 1
+            elif o > w:
+                pair_losses += 1
+            else:
+                pair_ties += 1
 
     deltas = {d: round(_mean(with_scores[d]) - _mean(without_scores[d]), 2) for d in dims}
     report = {"skill": args.skill, "dims": dims, "deltas": deltas,
               "with_mean": {d: _round(with_scores[d]) for d in dims},
               "without_mean": {d: _round(without_scores[d]) for d in dims},
+              "with_sd": {d: _sd(with_scores[d]) for d in dims},
+              "without_sd": {d: _sd(without_scores[d]) for d in dims},
+              "pairs": {"won": pair_wins, "lost": pair_losses, "tied": pair_ties},
               "cells": cells, "split_cells": splits, "empty_cells": empties,
               "judge_parse_failures": judge_fail}
     json.dump(report, open(args.out, "w", encoding="utf-8"), indent=2)
@@ -221,6 +233,7 @@ def main():
         print("  %-52s %+8.2f" % (d[:52], deltas[d]))
     print("  overall mean delta %+0.2f   split cells %d   empty cells %d   judge parse fails %d"
           % (overall, splits, empties, judge_fail))
+    print("  pairs won %d, lost %d, tied %d (majority vote per pair)" % (pair_wins, pair_losses, pair_ties))
     print("  RESULT: PASS" if passed else "  RESULT: FAIL (%s)" % reason)
     return 0 if passed else 1
 
@@ -242,6 +255,10 @@ def _mean(xs):
     return statistics.mean(xs) if xs else 0.0
 
 
+def _sd(xs):
+    return round(statistics.stdev(xs), 2) if len(xs) > 1 else None
+
+
 def _round(xs):
     return round(statistics.mean(xs), 2) if xs else None
 
@@ -254,9 +271,10 @@ def _fake_arm(system, user):
 def _fake_verdict(dims, a_is_with):
     better = os.environ.get("FAKE_BETTER", "with")
     w_sc, o_sc = (5, 2) if better == "with" else (2, 5)
+    with_wins = better == "with"
     return {"dimensions": {d: {"A": (w_sc if a_is_with else o_sc),
                                "B": (o_sc if a_is_with else w_sc)} for d in dims},
-            "winner": "A" if a_is_with else "B"}
+            "winner": "A" if (a_is_with == with_wins) else "B"}
 
 
 if __name__ == "__main__":
