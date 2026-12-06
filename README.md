@@ -43,6 +43,10 @@ Copy this folder into your agent's skills directory, for example:
 Nothing else is required; the scripts use only the Python standard library. The behavioural gate
 needs a model endpoint (set `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`).
 
+### Other runtimes
+
+The paths, the `scan_skill` step and the 60-character description cap are Hermes-specific. On Claude.ai, a skill is added by uploading a zip of its folder, so Block 8's copy-and-diff check does not apply: zip `deliverables/<skill>/`, upload it, and confirm the skill is listed. On Claude Code, skills live in `~/.claude/skills/<skill>/` and descriptions can run to about 250 characters.
+
 ## Notes
 
 I'm not technical. This is an attempt to apply some of the principles I've been learning, and I'll keep
