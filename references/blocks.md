@@ -4,6 +4,21 @@ Pacing: one block at a time; where a block has sub-steps, take one per turn. Bet
 must be readable from `AGENT.md` alone, so a later session can pick the work up cold. Every block ends
 with the housekeeping pass (see `SKILL.md`).
 
+## Inputs and outputs
+
+Each block has a defined input, role and output. Reuse or generalise a block before writing a new one.
+
+| Block | Input | Role | Output |
+| ----- | ----- | ---- | ------ |
+| Survey | corpus + job | scan-first admission; scaffold | source inventory, `AGENT.md`, scan verdicts |
+| Baseline | target tasks | show the failure | verbatim baseline failures |
+| Mine | one source | full-text read; rate each rule | `research-reports/NN_<name>.md` |
+| Merge | all reports + job | de-dupe, resolve, cut | consolidated rule set + conflict log |
+| Design | merged rules + baseline | settle shape and budget | plan + blueprint |
+| Build | blueprint | write the skill | `deliverables/<skill>/` |
+| Prove | skill + target tasks | behavioural + routing gate; cost | gate results |
+| Ship | proven skill | install, prove, archive | installed skill + `diff` proof |
+
 ## The hunt list (used by every scrutiny pass)
 
 A scrutiny pass is never only for dropped items. Hunt, in order:

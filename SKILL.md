@@ -50,8 +50,7 @@ content, that a log exists, that the README is current, and that the skill carri
    must be clean. Measure marginal value over the base agent, and the cost.
 8. **Ship.** Install the skill only, prove the pair matches, archive the predecessor.
 
-Detail for every block, the hunt list each scrutiny pass uses, and what each report holds:
-`references/blocks.md`.
+Before starting a block, read `references/blocks.md`: its steps, inputs and outputs, the hunt list, and what each report holds.
 
 ## Interaction
 
@@ -59,21 +58,6 @@ Decide when you are confident; ask only when an input is missing or genuinely un
 exchanges short: one question at a time, and narrate in a few words. Present one-dimensional results
 as bullets, two-dimensional as a table. Do not ask the user to confirm a step the evidence already
 settles.
-
-## Blocks
-
-Each block has a defined input, role and output. Reuse or generalise a block before writing a new one.
-
-| Block | Input | Role | Output |
-| ----- | ----- | ---- | ------ |
-| Survey | corpus + job | scan-first admission; scaffold | source inventory, `AGENT.md`, scan verdicts |
-| Baseline | target tasks | show the failure | verbatim baseline failures |
-| Mine | one source | full-text read; rate each rule | `research-reports/NN_<name>.md` |
-| Merge | all reports + job | de-dupe, resolve, cut | consolidated rule set + conflict log |
-| Design | merged rules + baseline | settle shape and budget | plan + blueprint |
-| Build | blueprint | write the skill | `deliverables/<skill>/` |
-| Prove | skill + target tasks | behavioural + routing gate; cost | gate results |
-| Ship | proven skill | install, prove, archive | installed skill + `diff` proof |
 
 ## Project shape
 
@@ -134,7 +118,7 @@ Three gates, cheapest first. The artifact gate is deterministic; the routing and
 
 ## Filemap
 
-- `references/blocks.md`: the eight blocks in detail; the hunt list; what each report holds; the authority file; the replace-an-existing-skill variant.
+- `references/blocks.md`: the eight blocks in detail; inputs and outputs; the hunt list; what each report holds; the authority file; the replace-an-existing-skill variant.
 - `references/mining.md`: reading a source; the per-source report; consolidating; settling conflicts by precedence.
 - `references/authoring.md`: progressive disclosure; KEEP/CUT/MOVE; conditional pointers; degrees of freedom; script vs inference; description craft.
 - `references/proving.md`: the three gates; eval-set-first; the failure-form table; marginal value; null results; judge pitfalls.
