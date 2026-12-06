@@ -118,12 +118,12 @@ routing table: `references/project.md`.
 
 ## Verification
 
-Three gates, cheapest first. The first two are deterministic; the third needs a model endpoint.
+Three gates, cheapest first. The artifact gate is deterministic; the routing and behaviour gates need a model endpoint.
 
 - **Artifact:** `python3 scripts/check_skill.py <skill-dir>` passes (frontmatter, sections, body
   budget, no em dash, no provenance markers, no identity-file writes, referenced paths exist).
-- **Routing:** `python3 scripts/check_routing.py --skill <skill-dir> --cases <cases.json>` fails on a false positive (a
-  near-miss that fires), not only on a missed positive.
+- **Routing:** `python3 scripts/check_routing.py --skill <skill-dir> --cases <cases.json> --live` fails on a false positive (a
+  near-miss that fires), not only on a missed positive. Without `--live` it is a keyword lint that never fails.
 - **Behaviour:** `python3 scripts/check_behaviour.py --skill <skill-dir> --rubric <rubric.json>` runs the target tasks with
   and without the skill, scores them blind, and fails unless the skill beats the no-skill arm.
 - Every source was scanned before it was read; none was executed or installed. `scripts/scan_corpus.py`

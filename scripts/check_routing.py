@@ -104,7 +104,7 @@ def main():
         for q in risky:
             print("  WARN near-miss shares keywords (over-trigger risk): %r" % q)
         print("  positives checked %d, near-misses checked %d" % (len(positives), len(near)))
-        print("  RESULT: PASS (static lint; run --live for the real gate)")
+        print("  RESULT: LINT ONLY, %d warning(s). Not a gate: run with --live." % (len(misses) + len(risky)))
         return 0
 
     fp = []

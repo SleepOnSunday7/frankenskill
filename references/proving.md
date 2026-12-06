@@ -12,6 +12,8 @@ self-scored.
 | Routing | `scripts/check_routing.py` | static: yes; live: needs a model | a near-miss fires (false positive), or a positive is missed |
 | Behaviour | `scripts/check_behaviour.py` | needs a model | the skill does not beat the no-skill arm on the rubric |
 
+Static routing mode is a keyword lint that never fails; only `--live` is the routing gate.
+
 Run the artifact gate first. If the artifact is malformed, stop; no judge should run. The behaviour
 gate is the one that decides whether the skill ships.
 
