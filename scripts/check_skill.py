@@ -33,7 +33,7 @@ EM_DASH = "\u2014"
 IDENTITY = re.compile(
     r"(write|edit|append|overwrite|modify|update|save)\b[^\n]{0,40}?`?(SOUL|MEMORY|AGENTS)\.md"
     r"|>>\s*`?(SOUL|MEMORY|AGENTS)\.md", re.I)
-NEGATION = ("never", "must not", "do not", "don't", " not ", "no ")
+NEGATION = re.compile(r"\b(never|not|no|don't|do not|must not|cannot)\b", re.I)
 
 
 def parse_frontmatter(text):
@@ -120,7 +120,8 @@ def main(argv):
     # 7 identity-file writes
     bad = []
     for lineno, line in enumerate(text.splitlines(), 1):
-        if IDENTITY.search(line) and not any(neg in line.lower() for neg in NEGATION):
+        m = IDENTITY.search(line)
+        if m and not NEGATION.search(line[:m.start()]):
             bad.append(lineno)
     if bad:
         checks.append(("identity-files", "FAIL", "instructs a write at line(s) %s" % bad))
