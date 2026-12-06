@@ -42,8 +42,6 @@ Read top first; the first line that applies wins.
 6. **The more specific rule** beats the general one.
 7. **Taste.**
 
-Keep the list short: it is read on every activation of the built skill.
-
 ## Licence and originality
 
 The shipped skill is **original text**, written from the blueprint. An idea is adopted and
