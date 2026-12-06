@@ -51,7 +51,8 @@ exceptions as their own conditionals on observable predicates.
 
 `check_behaviour.py` runs every target prompt with the skill and without it, in the same turn, one
 run per prompt (three for a discipline skill), then scores the pairs blind. The gate: the with-skill
-arm must not lose on any rubric dimension and must win on at least one. A run that shows a baseline
+arm must not lose on any rubric dimension and must win on at least one. `--tolerance` (default 0)
+allows a set loss per dimension; raise it only with a recorded reason. A run that shows a baseline
 failure identifies a loophole; fix the body, re-run. Never weaken the scenario to pass.
 
 The with-arm loads the skill the way the agent loads it: the description and the `SKILL.md` body (the

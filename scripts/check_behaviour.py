@@ -3,7 +3,7 @@
 
 Runs every target prompt with and without the skill, scores the pairs blind, and
 computes the per-dimension difference. The gate passes only when the skill does
-not lose on any dimension and wins overall.
+not lose on any dimension and wins on at least one.
 
     LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=qwen \
         python3 check_behaviour.py --skill /path/to/skill --runs 2
@@ -130,7 +130,8 @@ def main():
     ap.add_argument("--rubric", default=os.path.join(
         os.path.dirname(os.path.abspath(__file__)), "..", "templates", "rubric.json"))
     ap.add_argument("--runs", type=int, default=2)
-    ap.add_argument("--tolerance", type=float, default=0.5)
+    ap.add_argument("--tolerance", type=float, default=0.0,
+                    help="allowed loss per dimension before the gate fails")
     ap.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "behaviour-results.json"),
                     help="write the run here; never inside the skill directory")
     ap.add_argument("--fake", action="store_true", help="stub the model (test the harness)")
@@ -192,9 +193,8 @@ def main():
     json.dump(report, open(args.out, "w", encoding="utf-8"), indent=2)
 
     scored = any(with_scores[d] for d in dims)
-    loses = [d for d in dims if deltas[d] < -args.tolerance]
     overall = round(statistics.mean(deltas.values()), 2) if deltas else 0.0
-    passed = scored and (not loses) and overall > 0
+    passed, reason = gate(deltas, scored, args.tolerance)
 
     print("check_behaviour: %s" % os.path.basename(args.skill.rstrip("/")))
     print("  %-52s %8s" % ("dimension (with - without)", "delta"))
@@ -202,16 +202,21 @@ def main():
         print("  %-52s %+8.2f" % (d[:52], deltas[d]))
     print("  overall mean delta %+0.2f   split cells %d   empty cells %d   judge parse fails %d"
           % (overall, splits, empties, judge_fail))
-    if not scored:
-        print("  RESULT: FAIL (judge produced no parseable verdicts; raise LLM_MAX_TOKENS "
-              "or use a judge from a different model family)")
-    elif loses:
-        print("  RESULT: FAIL (loses on: %s)" % ", ".join(loses))
-    elif overall <= 0:
-        print("  RESULT: FAIL (no win: the skill does not beat the no-skill arm)")
-    else:
-        print("  RESULT: PASS")
+    print("  RESULT: PASS" if passed else "  RESULT: FAIL (%s)" % reason)
     return 0 if passed else 1
+
+
+def gate(deltas, scored, tolerance):
+    """Return (passed, reason): no dimension loses by more than tolerance, and one wins."""
+    if not scored:
+        return False, ("judge produced no parseable verdicts; raise LLM_MAX_TOKENS "
+                       "or use a judge from a different model family")
+    loses = [d for d, v in deltas.items() if v < -tolerance]
+    if loses:
+        return False, "loses on: " + ", ".join(loses)
+    if not any(v > 0 for v in deltas.values()):
+        return False, "no win: the skill does not beat the no-skill arm on any dimension"
+    return True, ""
 
 
 def _mean(xs):
