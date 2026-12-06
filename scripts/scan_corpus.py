@@ -60,10 +60,6 @@ PROBES = [
 
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".pdf", ".zip", ".gz", ".tar", ".bin",
               ".so", ".dylib", ".dll", ".exe", ".woff", ".woff2", ".ttf", ".ico", ".mp4"}
-TEXT_EXT = {".md", ".markdown", ".txt", ".py", ".sh", ".bash", ".zsh", ".js", ".mjs",
-            ".cjs", ".ts", ".tsx", ".jsx", ".json", ".yaml", ".yml", ".toml", ".cfg",
-            ".ini", ".html", ".htm", ".css", ".rb", ".go", ".rs", ".java", ".c", ".h",
-            ".cpp", ".sql", ".env", ".conf"}
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
 
@@ -88,8 +84,6 @@ def scan_file(path):
         return []
     if ext in BINARY_EXT or b"\x00" in raw[:4096]:
         return [("MEDIUM", "binary", 0, "binary or archive; not read")]
-    if ext not in TEXT_EXT:
-        return []
     return scan_text(raw.decode("utf-8", "replace"))
 
 
