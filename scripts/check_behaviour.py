@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import random
+import re
 import statistics
 import sys
 import tempfile
@@ -60,6 +61,13 @@ __B__
 Return ONLY the JSON object, nothing else, no code fences:
 {"dimensions": {"<dimension>": {"A": <int 1-5>, "B": <int 1-5>}},
  "winner": "A" | "B" | "tie"}"""
+
+
+def build_judge_prompt(task, dims, a, b):
+    """Fill the judge template in one pass, so answer text cannot alter other slots."""
+    values = {"__TASK__": task, "__DIMS__": "\n".join("- " + d for d in dims),
+              "__A__": a, "__B__": b}
+    return re.sub(r"__(TASK|DIMS|A|B)__", lambda m: values[m.group(0)], JUDGE_TEMPLATE)
 
 
 def read_skill(skill_dir):
@@ -144,7 +152,7 @@ def main():
                 if not out:
                     empties += 1
                 outs[arm] = out
-            cells.append({"id": p["id"], "run": run, **outs})
+            cells.append({"id": p["id"], "prompt": p["prompt"], "run": run, **outs})
 
     rng = random.Random(0)
     with_scores = {d: [] for d in dims}
@@ -162,9 +170,7 @@ def main():
             if args.fake:
                 v = _fake_verdict(dims, a_is_with)
             else:
-                v = parse_json(judge(JUDGE_TEMPLATE.replace("__TASK__", c["id"])
-                                     .replace("__DIMS__", "\n".join("- " + d for d in dims))
-                                     .replace("__A__", a).replace("__B__", b)))
+                v = parse_json(judge(build_judge_prompt(c["prompt"], dims, a, b)))
             if not v:
                 judge_fail += 1
                 continue
