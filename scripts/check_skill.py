@@ -10,7 +10,7 @@ Checks a skill directory with no model in the loop:
   5. em-dash           no em dash (U+2014) anywhere
   6. provenance        no '(see rule' / 'per rule', and none of LEAK_TOKENS
   7. identity-files    does not instruct a write to SOUL.md / MEMORY.md / AGENTS.md
-  8. references        every 'references/...' path in SKILL.md exists
+  8. paths            every references/, scripts/ or templates/ path in SKILL.md exists
 
 Findings are pattern-based and can be false positives (a prohibition that names
 an identity file). Triage each. The exit code is non-zero when any hard check
@@ -130,13 +130,14 @@ def main(argv):
 
     # 8 reference paths exist
     missing = []
-    for ref in sorted(set(re.findall(r"`(references/[^`\s]+)`", text))):
-        if not os.path.isfile(os.path.join(skill, ref)):
+    named = re.findall(r"(?<![\w/.~-])((?:references|scripts|templates)/[\w./-]*\w)", text)
+    for ref in sorted(set(named)):
+        if not os.path.exists(os.path.join(skill, ref)):
             missing.append(ref)
     if missing:
-        checks.append(("references", "FAIL", "missing: " + ", ".join(missing)))
+        checks.append(("paths", "FAIL", "missing: " + ", ".join(missing)))
     else:
-        checks.append(("references", "PASS", "all referenced paths exist"))
+        checks.append(("paths", "PASS", "all named paths exist"))
 
     failed = [c for c in checks if c[1] == "FAIL"]
     print("check_skill: %s" % os.path.basename(skill))
